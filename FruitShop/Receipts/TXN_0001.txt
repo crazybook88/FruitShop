@@ -1,0 +1,16 @@
+==============================================
+            FRUIT SHOP RECEIPT
+==============================================
+Transaction ID : TXN_0001
+Date           : 2026-11-20
+Time           : 09:15:30
+Counter No     : 1
+Cashier        : cashier1
+----------------------------------------------
+Code   Description        Qty   Unit    Total
+F001   Apple                3   2.50     7.50
+F002   Banana               2   1.20     2.40
+----------------------------------------------
+GRAND TOTAL (RM)                         9.90
+==============================================
+        Thank you for shopping with us!

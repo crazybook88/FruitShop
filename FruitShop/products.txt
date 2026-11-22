@@ -1,0 +1,8 @@
+F001|Apple|250
+F002|Banana|120
+F003|Orange|180
+F004|Watermelon|1200
+F005|Mango|450
+F006|Grapes|1500
+F007|Papaya|800
+F008|Pineapple|600

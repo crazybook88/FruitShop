@@ -1,0 +1,7 @@
+{
+    "code-runner.runInTerminal": true,
+    "code-runner.saveAllFilesBeforeRun": true,
+    "code-runner.executorMap": {
+        "c": "cd $dir ; if ($?) { gcc -Wall -Wextra -std=c99 main.c staff.c utils.c product.c sales.c report.c -o FruitShop.exe } ; if ($?) { .\\FruitShop.exe }"
+    }
+}

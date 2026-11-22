@@ -1,0 +1,4 @@
+1|manager|manager123|0|Store Manager
+2|asst1|asst123|0|Alice Tan
+3|cashier1|cash123|1|Bob Lim
+3|cashier2|cash456|2|Siti Aminah

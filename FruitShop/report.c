@@ -124,7 +124,6 @@ static void printSummary(const Transaction txns[], int count)
     formatMoney(calculateTotalRevenue(txns, count), money);
     printf("Total transactions : %d\n", calculateTotalTransactions(txns, count));
     printf("Total products sold: %d\n", calculateTotalProductsSold(txns, count));
-    printf("Total weight sold  : %.2f kg\n", calculateTotalWeightSold(txns, count));
     printf("Total revenue      : RM %s\n", money);
 }
 
@@ -219,18 +218,6 @@ int calculateTotalProductsSold(const Transaction txns[], int count)
     return total;
 }
 
-// Calculate the total weight of products sold
-float calculateTotalWeightSold(const Transaction txns[], int count)
-{
-    float total = 0.0f;
-    int i, j;
-
-    for (i = 0; i < count; i++)
-        for (j = 0; j < txns[i].itemCount; j++)
-            total += txns[i].items[j].weight;
-
-    return total;
-}
 
 // Sort products by quantity sold, from highest to lowest, using bubble sort
 void sortTopProducts(ProductSales list[], int count)

@@ -59,20 +59,23 @@ typedef struct {
     char fullName[NAME_LEN];
 } Staff;
 
-/* One product.        products.txt line:  code|description|priceSen */
-typedef struct {
+/* One product. products.txt line: code|description|priceSen */
+typedef struct
+{
     char code[CODE_LEN];
     char description[NAME_LEN];
-    int  priceSen;               /* unit price in sen (RM 2.50 -> 250) */
+    int priceSen; /* price in sen per kg or per unit */
 } Product;
 
 /* One line on a receipt (one product bought in a transaction) */
-typedef struct {
+typedef struct
+{
     char productCode[CODE_LEN];
     char description[NAME_LEN];
-    int  quantity;
-    int  unitPriceSen;
-    int  totalSen;               /* quantity * unitPriceSen */
+    int quantity;     /* number of purchases */
+    float weight;     /* total weight purchased in kg */
+    int unitPriceSen; /* price per kg or per unit */
+    int totalSen;     /* final item total in sen */
 } ReceiptItem;
 
 /* One complete customer transaction (one checkout) */
@@ -87,13 +90,14 @@ typedef struct {
     int         grandTotalSen;               /* sum of all item totals */
 } Transaction;
 
-/* Helper struct for the "top products" report (used by Member 3).
- * Kept here so sortTopProducts() has a shared signature. */
-typedef struct {
+/* Helper struct for the "top products" report (used by Member 3). */
+typedef struct
+{
     char code[CODE_LEN];
     char description[NAME_LEN];
-    int  totalQuantity;          /* total units sold                */
-    int  totalRevenueSen;        /* total money earned from product */
+    int totalQuantity;   /* total number of purchases */
+    float totalWeight;   /* total weight sold in kg */
+    int totalRevenueSen; /* total money earned from product */
 } ProductSales;
 
 /* ============================================================
@@ -142,6 +146,7 @@ void createTransaction(const Staff *cashier);                 /* full checkout f
 int  enterProduct(const Product products[], int productCount, Transaction *txn);  /* 1 = item added, 0 = finished/cancelled */
 int  validateProduct(const Product products[], int productCount, const char *code); /* 1 if code exists, else 0 */
 int  calculateItemTotal(int quantity, int unitPriceSen);
+int calculateWeightTotal(float weight, int pricePerKgSen);
 int  calculateGrandTotal(const Transaction *txn);
 void generateTransactionID(char *idBuffer);                   /* writes e.g. "TXN_0004" (>= ID_LEN chars) */
 void displayReceipt(const Transaction *txn);
@@ -160,6 +165,7 @@ void generateTopProductsReport(void);
 int  calculateTotalRevenue(const Transaction txns[], int count);        /* in sen */
 int  calculateTotalTransactions(const Transaction txns[], int count);
 int  calculateTotalProductsSold(const Transaction txns[], int count);   /* total quantity */
+float calculateTotalWeightSold(const Transaction txns[], int count);
 void sortTopProducts(ProductSales list[], int count);                   /* highest quantity first */
 
 #endif

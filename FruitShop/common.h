@@ -65,6 +65,7 @@ typedef struct
     char code[CODE_LEN];
     char description[NAME_LEN];
     int priceSen; /* price in sen per kg or per unit */
+    int isWeightBased; // 1 = by kg, 0 = by box/unit
 } Product;
 
 /* One line on a receipt (one product bought in a transaction) */

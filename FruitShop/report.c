@@ -105,7 +105,7 @@ static void getWeekRange(const char *date, char *start, char *end)
     //sprinf(store, string, values), %04 = at least 4 digits
     sprintf(start, "%04d-%02d-%02d", t.tm_year + 1900, t.tm_mon + 1, t.tm_mday);
 
-    t.tm_mday = t.tm_mday + 6; //calculate Sun's date, 6 days after Mon
+    t.tm_mday = t.tm_mday + 6; 
     mktime(&t);
     sprintf(end, "%04d-%02d-%02d", t.tm_year + 1900, t.tm_mon + 1, t.tm_mday);
 }
@@ -175,7 +175,7 @@ int loadTransactions(Transaction txns[], int maxCount)
         if (fscanf(fp, " %d", &t->grandTotalSen) != 1)
             break;
 
-        count++; // count increase only after a complete record is read
+        count++; 
     }
 
     fclose(fp);
@@ -443,7 +443,7 @@ void generateTopProductsReport(void)
             {
                 // Add the current item's quantity to the existing product's total quantity
                 list[found].totalQuantity += it->quantity;
-                // Add the current item's revenue to the existing product's total revenue
+                // Add the current item's weight to the existing product's total weight
                 list[found].totalWeight += it->weight;
                 list[found].totalRevenueSen += it->totalSen;
             }

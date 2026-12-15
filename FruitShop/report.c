@@ -124,6 +124,7 @@ static void printSummary(const Transaction txns[], int count)
     formatMoney(calculateTotalRevenue(txns, count), money);
     printf("Total transactions : %d\n", calculateTotalTransactions(txns, count));
     printf("Total products sold: %d\n", calculateTotalProductsSold(txns, count));
+    printf("Total weight sold  : %.2f kg\n", calculateTotalWeightSold(txns, count));
     printf("Total revenue      : RM %s\n", money);
 }
 
@@ -160,9 +161,9 @@ int loadTransactions(Transaction txns[], int maxCount)
         for (i = 0; i < t->itemCount; i++)
         {
             ReceiptItem *it = &t->items[i];
-            if (fscanf(fp, "%9[^|]|%49[^|]|%d|%d|%d|",
+            if (fscanf(fp, "%9[^|]|%49[^|]|%d|%f|%d|%d|",
                        it->productCode, it->description, &it->quantity,
-                       &it->unitPriceSen, &it->totalSen) != 5)
+                       &it->weight, &it->unitPriceSen, &it->totalSen) != 6)
             {
                 ok = 0;
                 break;
@@ -214,6 +215,19 @@ int calculateTotalProductsSold(const Transaction txns[], int count)
     for (i = 0; i < count; i++)      //each transactions
         for (j = 0; j < txns[i].itemCount; j++) //each item
             total += txns[i].items[j].quantity;
+
+    return total;
+}
+
+// Calculate the total weight of products sold
+float calculateTotalWeightSold(const Transaction txns[], int count)
+{
+    float total = 0.0f;
+    int i, j;
+
+    for (i = 0; i < count; i++)
+        for (j = 0; j < txns[i].itemCount; j++)
+            total += txns[i].items[j].weight;
 
     return total;
 }
@@ -430,6 +444,7 @@ void generateTopProductsReport(void)
                 // Add the current item's quantity to the existing product's total quantity
                 list[found].totalQuantity += it->quantity;
                 // Add the current item's revenue to the existing product's total revenue
+                list[found].totalWeight += it->weight;
                 list[found].totalRevenueSen += it->totalSen;
             }
             else if (n < MAX_PRODUCTS) // Add a new product record if not found
@@ -437,6 +452,7 @@ void generateTopProductsReport(void)
                 strcpy(list[n].code, it->productCode);
                 strcpy(list[n].description, it->description);
                 list[n].totalQuantity = it->quantity;
+                list[n].totalWeight = it->weight;
                 list[n].totalRevenueSen = it->totalSen;
                 n++;
             }
@@ -455,15 +471,15 @@ void generateTopProductsReport(void)
 
     // Display up to five products
     showCount = (n < 5) ? n : 5;
-    printf("%-5s %-8s %-20s %8s %12s\n",
-           "Rank", "Code", "Description", "Qty Sold", "Revenue(RM)");
+    printf("%-5s %-8s %-20s %8s %12s %12s\n",
+           "Rank", "Code", "Description", "Qty Sold", "Weight(kg)", "Revenue(RM)");
 
     // Display the sorted products and their sales information
     for (i = 0; i < showCount; i++)
     {
         formatMoney(list[i].totalRevenueSen, money);
-        printf("%-5d %-8s %-20s %8d %12s\n",
+        printf("%-5d %-8s %-20s %8d %12.2f %12s\n",
                i + 1, list[i].code, list[i].description,
-               list[i].totalQuantity, money);
+               list[i].totalQuantity, list[i].totalWeight, money);
     }
 }

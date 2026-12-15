@@ -166,7 +166,6 @@ void generateTopProductsReport(void);
 int  calculateTotalRevenue(const Transaction txns[], int count);        /* in sen */
 int  calculateTotalTransactions(const Transaction txns[], int count);
 int  calculateTotalProductsSold(const Transaction txns[], int count);   /* total quantity */
-float calculateTotalWeightSold(const Transaction txns[], int count);
 void sortTopProducts(ProductSales list[], int count);                   /* highest quantity first */
 
 #endif

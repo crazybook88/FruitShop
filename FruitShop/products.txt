@@ -1,8 +1,16 @@
-F001|Apple|250
-F002|Banana|120
-F003|Orange|180
-F004|Watermelon|1200
-F005|Mango|450
-F006|Grapes|1500
-F007|Papaya|800
-F008|Pineapple|600
+
+F1|Apple|250|1
+F2|Banana (comb)|120|0
+F3|Orange|180|0
+F4|Watermelon|1200|1
+F5|Mango|450|1
+F6|Grapes (box)|1500|0
+F7|Papaya|800|1
+F8|Pineapple|600|1
+F9|Pink Guava|800|1
+F10|Musang King|4000|1
+F11|Peach|1000|1
+F12|Grapefruit|500|1
+F13|Pomelo|2000|1
+F14|Melon|300|1
+F15|Pomegranate|1300|1

@@ -67,18 +67,27 @@ void clearInputBuffer(void)
 int readInt(const char *prompt, int min, int max)
 {
     int value;
+    char after;
     int result;
 
-    while (1) {
+    while (1)
+    {
         printf("%s", prompt);
-        result = scanf("%d", &value);
-        if (result == EOF) {                 /* input stream closed */
+        result = scanf("%d%c", &value, &after);
+        if (result == EOF)
+        { /* input stream closed */
             printf("\nInput closed. Exiting.\n");
             exit(0);
         }
-        clearInputBuffer();                  /* remove leftover characters */
-        if (result == 1 && validateMenuChoice(value, min, max))
-            return value;
+        if (result == 2 && after == '\n')
+        { /* a number and nothing else */
+            if (validateMenuChoice(value, min, max))
+                return value;
+        }
+        else
+        {
+            clearInputBuffer(); /* "1abc" or "abc": throw it away */
+        }
         printf("Invalid input. Please enter a number from %d to %d.\n", min, max);
     }
 }

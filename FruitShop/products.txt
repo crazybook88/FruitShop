@@ -9,7 +9,7 @@ F7|Papaya|800|1
 F8|Pineapple|600|1
 F9|Pink Guava|800|1
 F10|Musang King|4000|1
-F11|Peach|1000|1
+F11|Peach|1000|1    
 F12|Grapefruit|500|1
 F13|Pomelo|2000|1
 F14|Melon|300|1

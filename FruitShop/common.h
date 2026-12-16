@@ -59,7 +59,7 @@ typedef struct {
     char fullName[NAME_LEN];
 } Staff;
 
-/* One product. products.txt line: code|description|priceSen */
+/* One product. products.txt line: code|description|priceSen|isWeightBased */
 typedef struct
 {
     char code[CODE_LEN];

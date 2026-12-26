@@ -7,20 +7,19 @@
  *   id|date|time|counterNo|cashierUsername|itemCount| then for EACH item:
  *       code|description|quantity|weight|unitPriceSen|totalSen|   ... and finally grandTotalSen
  *
- *   quantity    = number of units bought (unit-based product)
- *                 OR number of times the product was entered (weight-based product)
+ *   quantity    = number of fruits / units bought (ALL products)
  *   weight      = total kg with 2 decimals (e.g. 3.00). Always 0.00 for unit-based products.
  *   unitPriceSen= price per unit (unit-based) or price per kg (weight-based), in sen
  *   totalSen    = quantity * unitPriceSen (unit-based) or weight * unitPriceSen (weight-based)
  *
- * Example (2 items: 3.00 kg of Apple at RM 2.00/kg, and 2 units of Banana at RM 1.20):
- *   TXN_0001|2026-11-20|09:15:30|1|cashier1|2|F001|Apple|2|3.00|200|600|F002|Banana|2|0.00|120|240|840
+ * Example (2 items: 5 apples weighing 3.00 kg at RM 2.00/kg, and 2 units of Banana at RM 1.20):
+ *   TXN_0001|2026-11-20|09:15:30|1|cashier1|2|F001|Apple|5|3.00|200|600|F002|Banana|2|0.00|120|240|840
  *
  * ---------- FILE FORMAT 2: Receipts/TXN_xxxx.txt (readable receipt) ----------
  * One file per transaction, named after the ID: "Receipts/TXN_0001.txt"
  * The folder is created by main.c at start-up.
- * Unit-based items show the quantity and the price per unit.
- * Weight-based items show the weight (kg) and the price per kg.
+ * Every item shows its quantity. Weight-based items also show the weight (kg)
+ * and the price per kg. Unit-based items show "-" in the weight column.
  *
  * Remember: money is INTEGER sen. Use formatMoney() when printing.
  * Weight is a float in kg, always rounded to 2 decimal places (0.01 kg).
@@ -28,10 +27,10 @@
 #include "common.h"
 #include <stdlib.h>
 
-#define MAX_QUANTITY   999       /* max units (or purchases) per receipt line */
-#define MAX_WEIGHT_KG  999.99    /* max total kg per receipt line             */
-#define PRICE_TEXT_LEN (MONEY_LEN + 4)   /* room for "/kg" after the money text */
-#define QTY_TEXT_LEN   16        /* text such as "999" or "999.99kg"      */
+#define MAX_QUANTITY 999               /* max units per receipt line */
+#define MAX_WEIGHT_KG 999.99           /* max total kg per receipt line             */
+#define PRICE_TEXT_LEN (MONEY_LEN + 4) /* room for "/kg" after the money text */
+#define QTY_TEXT_LEN 16                /* text such as "999" or "999.99kg"      */
 
 /* ------------------------------------------------------------
  * PRIVATE HELPERS (not in common.h, only used inside this file)
@@ -82,8 +81,9 @@ static float readWeight(const char *prompt)
  * A line with weight > 0 is a weight-based item. */
 static void printReceiptToStream(FILE *fp, const Transaction *txn)
 {
-    char priceStr[PRICE_TEXT_LEN];   /* "2.50" or "2.00/kg" */
-    char qtyStr[QTY_TEXT_LEN];       /* "3"    or "3.00kg"  */
+    char priceStr[PRICE_TEXT_LEN]; /* "2.50" or "2.00/kg" */
+    char qtyStr[QTY_TEXT_LEN];     /* "3"                 */
+    char weightStr[QTY_TEXT_LEN];  /* "3.00kg" or "-"     */
     char totalStr[MONEY_LEN];
     char grandStr[MONEY_LEN];
     int i;
@@ -97,29 +97,32 @@ static void printReceiptToStream(FILE *fp, const Transaction *txn)
     fprintf(fp, "Counter No     : %d\n", txn->counterNo);
     fprintf(fp, "Cashier        : %s\n", txn->cashierUsername);
     fprintf(fp, "------------------------------------------------------\n");
-    fprintf(fp, "%-6s %-18s %8s %9s %9s\n", "Code", "Description", "Qty/Wt", "Price", "Total");
+    fprintf(fp, "%-6s %-14s %4s %8s %9s %8s\n",
+            "Code", "Description", "Qty", "Weight", "Price", "Total");
 
     for (i = 0; i < txn->itemCount; i++)
     {
         formatMoney(txn->items[i].unitPriceSen, priceStr);
         formatMoney(txn->items[i].totalSen, totalStr);
+        sprintf(qtyStr, "%d", txn->items[i].quantity);
 
         if (txn->items[i].weight > 0.0f)
         {
             /* weight-based: show kg and price per kg */
-            sprintf(qtyStr, "%.2fkg", txn->items[i].weight);
+            sprintf(weightStr, "%.2fkg", txn->items[i].weight);
             strcat(priceStr, "/kg");
         }
         else
         {
-            /* unit-based: show quantity and price per unit */
-            sprintf(qtyStr, "%d", txn->items[i].quantity);
+            /* unit-based: no weight */
+            strcpy(weightStr, "-");
         }
 
-        fprintf(fp, "%-6s %-18.18s %8s %9s %9s\n",
+        fprintf(fp, "%-6s %-14.14s %4s %8s %9s %8s\n",
                 txn->items[i].productCode,
                 txn->items[i].description,
                 qtyStr,
+                weightStr,
                 priceStr,
                 totalStr);
     }
@@ -194,13 +197,11 @@ void createTransaction(const Staff *cashier)
 /* ============================================================
  * 2. enterProduct
  *    Ask for ONE product code and add it to txn->items[].
- *      - unit-based product   (isWeightBased == 0): ask for quantity
- *      - weight-based product (isWeightBased == 1): ask for weight in kg
- *    quantity and weight are stored separately:
- *      - unit-based:   quantity = units,            weight = 0
- *      - weight-based: quantity = number of entries, weight = total kg
+ *      - every product: ask for quantity
+ *      - weight-based product (isWeightBased == 1): also ask for
+ *        the total weight in kg
  *    Entering the same product again accumulates it, e.g.
- *      Apple 1 kg, then Apple 2 kg  ->  quantity = 2, weight = 3.00
+ *      2 apples 1 kg, then 3 apples 2 kg  ->  quantity = 5, weight = 3.00
  *    Returns 1 = keep asking, 0 = cashier finished.
  * ============================================================ */
 int enterProduct(const Product products[], int productCount, Transaction *txn)
@@ -241,87 +242,63 @@ int enterProduct(const Product products[], int productCount, Transaction *txn)
     index = searchProduct(products, productCount, input);
     isWeight = (products[index].isWeightBased == 1);
 
-    /* Ask for weight (kg) or quantity, depending on how the product is sold */
+    /* Every product needs a quantity */
+    printf("Selected: %s\n", products[index].description);
+    quantity = readInt("Quantity: ", 1, MAX_QUANTITY);
+
+    /* Weighted products also need the total weight */
     if (isWeight)
     {
-        printf("%s is sold per kg.\n", products[index].description);
-        weight = readWeight("Weight in kg: ");
-    }
-    else
-    {
-        quantity = readInt("Quantity: ", 1, MAX_QUANTITY);
+        weight = readWeight("Total weight in kg: ");
     }
 
-    /* Same code entered again -> add to the existing line */
+    /* Find the product if it is already on the receipt */
     for (i = 0; i < txn->itemCount; i++)
     {
         if (strcmp(txn->items[i].productCode, products[index].code) == 0)
-        {
-            if (isWeight)
-            {
-                float newWeight = roundWeight((double)txn->items[i].weight + (double)weight);
+            break;
+    }
 
-                if (newWeight > MAX_WEIGHT_KG || txn->items[i].quantity >= MAX_QUANTITY)
-                {
-                    printf("Total weight for %s cannot exceed %.2f kg. Item not added.\n",
-                           products[index].code, MAX_WEIGHT_KG);
-                    return 1;
-                }
-                txn->items[i].quantity += 1;          /* one more purchase */
-                txn->items[i].weight = newWeight;     /* total kg so far   */
-                txn->items[i].totalSen = calculateWeightTotal(txn->items[i].weight,
-                                                              txn->items[i].unitPriceSen);
-                printf("Updated: %s x %d purchases, %.2f kg\n",
-                       txn->items[i].description,
-                       txn->items[i].quantity,
-                       txn->items[i].weight);
-            }
-            else
-            {
-                if (txn->items[i].quantity + quantity > MAX_QUANTITY)
-                {
-                    printf("Total quantity for %s cannot exceed %d. Item not added.\n",
-                           products[index].code, MAX_QUANTITY);
-                    return 1;
-                }
-                txn->items[i].quantity += quantity;
-                txn->items[i].totalSen = calculateItemTotal(txn->items[i].quantity,
-                                                            txn->items[i].unitPriceSen);
-                printf("Updated: %s x %d\n", txn->items[i].description, txn->items[i].quantity);
-            }
+    if (i < txn->itemCount) /* existing line: check the limits */
+    {
+        if (txn->items[i].quantity + quantity > MAX_QUANTITY)
+        {
+            printf("Total quantity cannot exceed %d. Item not added.\n", MAX_QUANTITY);
+            return 1;
+        }
+        if (isWeight && roundWeight((double)txn->items[i].weight + weight) > MAX_WEIGHT_KG)
+        {
+            printf("Total weight cannot exceed %.2f kg. Item not added.\n", MAX_WEIGHT_KG);
             return 1;
         }
     }
-
-    /* New line on the receipt */
-    i = txn->itemCount;
-    strncpy(txn->items[i].productCode, products[index].code, CODE_LEN - 1);
-    txn->items[i].productCode[CODE_LEN - 1] = '\0';
-    strncpy(txn->items[i].description, products[index].description, NAME_LEN - 1);
-    txn->items[i].description[NAME_LEN - 1] = '\0';
-    txn->items[i].unitPriceSen = products[index].priceSen;
-
-    if (isWeight)
+    else /* new line */
     {
-        txn->items[i].quantity = 1;      /* first purchase of this product */
-        txn->items[i].weight = weight;
-        txn->items[i].totalSen = calculateWeightTotal(weight, products[index].priceSen);
-    }
-    else
-    {
-        txn->items[i].quantity = quantity;
+        strncpy(txn->items[i].productCode, products[index].code, CODE_LEN - 1);
+        txn->items[i].productCode[CODE_LEN - 1] = '\0';
+        strncpy(txn->items[i].description, products[index].description, NAME_LEN - 1);
+        txn->items[i].description[NAME_LEN - 1] = '\0';
+        txn->items[i].unitPriceSen = products[index].priceSen;
+        txn->items[i].quantity = 0;
         txn->items[i].weight = 0.0f;
-        txn->items[i].totalSen = calculateItemTotal(quantity, products[index].priceSen);
+        txn->itemCount++;
     }
-    txn->itemCount++;
+
+    txn->items[i].quantity += quantity;
 
     if (isWeight)
     {
-        printf("Added: %s %.2f kg\n", txn->items[i].description, txn->items[i].weight);
+        txn->items[i].weight = roundWeight((double)txn->items[i].weight + weight);
+        txn->items[i].totalSen = calculateWeightTotal(txn->items[i].weight,
+                                                      txn->items[i].unitPriceSen);
+        printf("Added. %s: %d pcs, %.2f kg\n", txn->items[i].description,
+               txn->items[i].quantity, txn->items[i].weight);
     }
     else
     {
-        printf("Added: %s x %d\n", txn->items[i].description, txn->items[i].quantity);
+        txn->items[i].totalSen = calculateItemTotal(txn->items[i].quantity,
+                                                    txn->items[i].unitPriceSen);
+        printf("Added. %s: x %d\n", txn->items[i].description, txn->items[i].quantity);
     }
     return 1;
 }

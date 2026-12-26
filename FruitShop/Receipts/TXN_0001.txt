@@ -1,0 +1,17 @@
+======================================================
+                  FRUIT SHOP RECEIPT
+======================================================
+Transaction ID : TXN_0001
+Date           : 2026-12-27
+Time           : 01:55:30
+Counter No     : 1
+Cashier        : cashier1
+------------------------------------------------------
+Code   Description     Qty   Weight     Price    Total
+F4     Watermelon        5   6.70kg  12.00/kg    80.40
+F3     Orange            6        -      1.80    10.80
+F8     Pineapple         5   8.90kg   6.00/kg    53.40
+------------------------------------------------------
+GRAND TOTAL (RM)                                144.60
+======================================================
+           Thank you for shopping with us!

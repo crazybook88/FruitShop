@@ -94,20 +94,43 @@ int readInt(const char *prompt, int min, int max)
 
 /* Shows prompt and reads a whole line (spaces allowed) into buffer.
  * The trailing '\n' is removed. Use this instead of scanf("%s") for text. */
+
 void readLine(const char *prompt, char *buffer, int size)
 {
+    int ch;
     int len;
 
-    printf("%s", prompt);
-    if (fgets(buffer, size, stdin) == NULL) {   /* input stream closed */
-        printf("\nInput closed. Exiting.\n");
-        exit(0);
+    while (1)
+    {
+        printf("%s", prompt);
+
+        if (fgets(buffer, size, stdin) == NULL)
+        {
+            printf("\nInput closed. Exiting.\n");
+            exit(0);
+        }
+
+        len = (int)strlen(buffer);
+
+        // Check whether the newline character was read.
+        if (len > 0 && buffer[len - 1] == '\n')
+        {
+            buffer[len - 1] = '\0';
+            return;
+        }
+
+        // Check whether there are extra characters in the input.
+        ch = getchar();
+
+        if (ch == '\n' || ch == EOF)
+            return;
+
+        // Clear the remaining characters from the input buffer.
+        while (ch != '\n' && ch != EOF)
+            ch = getchar();
+
+        printf("Input is too long. Please try again.\n");
     }
-    len = (int)strlen(buffer);
-    if (len > 0 && buffer[len - 1] == '\n')
-        buffer[len - 1] = '\0';                 /* strip the newline */
-    else
-        clearInputBuffer();                     /* line was too long: discard the rest */
 }
 
 /* Converts sen to text with 2 decimals: 250 -> "2.50", 1999 -> "19.99".

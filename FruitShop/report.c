@@ -133,6 +133,7 @@ static void printSummary(const Transaction txns[], int count)
 
 // Read transaction records from the file into the array.
 
+
 int loadTransactions(Transaction txns[], int maxCount)
 {
     FILE *fp = fopen(TRANSACTION_FILE, "r");
@@ -140,7 +141,10 @@ int loadTransactions(Transaction txns[], int maxCount)
     int i;
 
     if (fp == NULL)
+    {
+        printf("Error: There was a problem loading transaction records. Please check the file and try again.\n");
         return 0;
+    }
 
     while (count < maxCount)
     {
@@ -150,16 +154,29 @@ int loadTransactions(Transaction txns[], int maxCount)
         if (fscanf(fp, " %11[^|]|%10[^|]|%8[^|]|%d|%19[^|]|%d|",
                    t->transactionID, t->txnDate, t->txnTime,
                    &t->counterNo, t->cashierUsername, &t->itemCount) != 6)
-            break; // Stop if data is incomplete or invalid
+        {
+            if (!feof(fp))
+            {
+                printf("Error: There was a problem loading transaction records. Please check the file and try again.\n");
+                fclose(fp);
+                return 0;
+            }
+            break;
+        }
 
         if (t->itemCount < 0 || t->itemCount > MAX_ITEMS)
-            break;
+        {
+            printf("Error: There was a problem loading transaction records. Please check the file and try again.\n");
+            fclose(fp);
+            return 0;
+        }
 
         // Read the details of each item in the transaction
         int ok = 1;
         for (i = 0; i < t->itemCount; i++)
         {
             ReceiptItem *it = &t->items[i];
+
             if (fscanf(fp, "%9[^|]|%49[^|]|%d|%f|%d|%d|",
                        it->productCode, it->description, &it->quantity,
                        &it->weight, &it->unitPriceSen, &it->totalSen) != 6)
@@ -168,11 +185,20 @@ int loadTransactions(Transaction txns[], int maxCount)
                 break;
             }
         }
+
         if (!ok)
-            break;
+        {
+            printf("Error: There was a problem loading transaction records. Please check the file and try again.\n");
+            fclose(fp);
+            return 0;
+        }
 
         if (fscanf(fp, " %d", &t->grandTotalSen) != 1)
-            break;
+        {
+            printf("Error: There was a problem loading transaction records. Please check the file and try again.\n");
+            fclose(fp);
+            return 0;
+        }
 
         count++;
     }
@@ -180,6 +206,7 @@ int loadTransactions(Transaction txns[], int maxCount)
     fclose(fp);
     return count;
 }
+
 
 /* ============================================================
  * CALCULATION AND SORTING FUNCTIONS

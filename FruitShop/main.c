@@ -114,7 +114,14 @@ int main(void)
     int choice;
 
     createReceiptsFolder();
-    staffCount = loadStaffData(staffList, MAX_STAFF);
+   
+staffCount = loadStaffData(staffList, MAX_STAFF);
+
+if (staffCount < 0) {
+    printf("Staff data loading failed. Program cannot continue.\n");
+    return 1;
+}
+
 
     do {
         printf("\n=====================================\n");

@@ -303,7 +303,7 @@ int enterProduct(const Product products[], int productCount, Transaction *txn)
 
     if (isWeight)
     {
-        txn->items[i].quantity = 1;      /* first purchase of this product */
+        txn->items[i].quantity = quantity;      /* first purchase of this product */
         txn->items[i].weight = weight;
         txn->items[i].totalSen = calculateWeightTotal(weight, products[index].priceSen);
     }

@@ -1,0 +1,18 @@
+======================================================
+                  FRUIT SHOP RECEIPT
+======================================================
+Transaction ID : TXN_0004
+Date           : 2026-12-16
+Time           : 19:42:28
+Counter No     : 1
+Cashier        : cashier1
+------------------------------------------------------
+Code   Description          Qty/Wt     Price     Total
+F2     Banana (comb)             4      1.20      4.80
+F9     Pink Guava           1.78kg   8.00/kg     14.24
+F3     Orange                    4      1.80      7.20
+F6     Grapes (box)              3     15.00     45.00
+------------------------------------------------------
+GRAND TOTAL (RM)                                 71.24
+======================================================
+           Thank you for shopping with us!

@@ -1,0 +1,17 @@
+======================================================
+                  FRUIT SHOP RECEIPT
+======================================================
+Transaction ID : TXN_0004
+Date           : 2026-12-27
+Time           : 01:57:33
+Counter No     : 2
+Cashier        : cashier2
+------------------------------------------------------
+Code   Description     Qty   Weight     Price    Total
+F3     Orange            6        -      1.80    10.80
+F8     Pineapple         3   3.50kg   6.00/kg    21.00
+F15    Pomegranate       6   3.50kg  13.00/kg    45.50
+------------------------------------------------------
+GRAND TOTAL (RM)                                 77.30
+======================================================
+           Thank you for shopping with us!

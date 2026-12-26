@@ -12,7 +12,7 @@ static Transaction selected[MAX_TRANSACTIONS];
  * HELPER FUNCTIONS
  * ============================================================ */
 
-//check whether the date is valid and follows YYYY-MM-DD format
+// check whether the date is valid and follows YYYY-MM-DD format
 static int isValidDate(const char *text)
 {
     int y, m, d;
@@ -58,7 +58,7 @@ static int isValidDate(const char *text)
 }
 
 // ask the user for a valid date
-//if Enter is pressed, use today's date instead.
+// if Enter is pressed, use today's date instead.
 static void askForDate(const char *prompt, char *date)
 {
     char input[50];
@@ -83,29 +83,29 @@ static void askForDate(const char *prompt, char *date)
 }
 
 // Calculate the date of Monday and Sunday of the selected week
-//this is used for generating the weekly report
+// this is used for generating the weekly report
 static void getWeekRange(const char *date, char *start, char *end)
 {
-    //struct tm is used to store date & time info
+    // struct tm is used to store date & time info
     struct tm t = {0}; // set all time fields to zero
     int y, m, d, daysSinceMonday;
 
-    sscanf(date, "%d-%d-%d", &y, &m, &d); //reads formatted data
-    t.tm_year = y - 1900; //C struct tm's starting year = 1900
-    t.tm_mon = m - 1;     //month start from 0 (Jan),1(Feb)..
+    sscanf(date, "%d-%d-%d", &y, &m, &d); // reads formatted data
+    t.tm_year = y - 1900;                 // C struct tm's starting year = 1900
+    t.tm_mon = m - 1;                     // month start from 0 (Jan),1(Feb)..
     t.tm_mday = d;
     mktime(&t); /* store date info in struct tm and calculate weekday (0 = Sunday, 1 = Monday)..*/
 
     // move back how many days to reach monday, t.tm_wday is the day
     daysSinceMonday = (t.tm_wday + 6) % 7;
-    //turn sunday calendar to monday, mon = 0, sun = 6
+    // turn sunday calendar to monday, mon = 0, sun = 6
 
-    t.tm_mday = t.tm_mday - daysSinceMonday; //calculate Mon's date
-    mktime(&t);  //adjust invalid date to correct calendar date
-    //sprinf(store, string, values), %04 = at least 4 digits
+    t.tm_mday = t.tm_mday - daysSinceMonday; // calculate Mon's date
+    mktime(&t);                              // adjust invalid date to correct calendar date
+    // sprinf(store, string, values), %04 = at least 4 digits
     sprintf(start, "%04d-%02d-%02d", t.tm_year + 1900, t.tm_mon + 1, t.tm_mday);
 
-    t.tm_mday = t.tm_mday + 6; 
+    t.tm_mday = t.tm_mday + 6;
     mktime(&t);
     sprintf(end, "%04d-%02d-%02d", t.tm_year + 1900, t.tm_mon + 1, t.tm_mday);
 }
@@ -174,7 +174,7 @@ int loadTransactions(Transaction txns[], int maxCount)
         if (fscanf(fp, " %d", &t->grandTotalSen) != 1)
             break;
 
-        count++; 
+        count++;
     }
 
     fclose(fp);
@@ -192,7 +192,7 @@ int calculateTotalRevenue(const Transaction txns[], int count)
     int i;
 
     for (i = 0; i < count; i++)
-        //add transaction's grand total to total revenue
+        // add transaction's grand total to total revenue
         total += txns[i].grandTotalSen;
 
     return total;
@@ -211,13 +211,12 @@ int calculateTotalProductsSold(const Transaction txns[], int count)
     int total = 0;
     int i, j;
 
-    for (i = 0; i < count; i++)      //each transactions
-        for (j = 0; j < txns[i].itemCount; j++) //each item
+    for (i = 0; i < count; i++)                 // each transactions
+        for (j = 0; j < txns[i].itemCount; j++) // each item
             total += txns[i].items[j].quantity;
 
     return total;
 }
-
 
 // Sort products by quantity sold, from highest to lowest, using bubble sort
 void sortTopProducts(ProductSales list[], int count)
@@ -225,9 +224,9 @@ void sortTopProducts(ProductSales list[], int count)
     int i, j;
     ProductSales temp;
 
-    for (i = 0; i < count - 1; i++)     //num of sorting rounds
+    for (i = 0; i < count - 1; i++) // num of sorting rounds
     {
-        for (j = 0; j < count - 1 - i; j++)    // compare to next product
+        for (j = 0; j < count - 1 - i; j++) // compare to next product
         {
             // compare the total quantity sold of the product
             if (list[j].totalQuantity < list[j + 1].totalQuantity)
@@ -277,7 +276,7 @@ void generateWeeklyReport(void)
     int i;
 
     askForDate("Enter any date in the week (YYYY-MM-DD) or press Enter for today: ", date);
-    getWeekRange(date, start, end); //calculate date of Mon and Sunday
+    getWeekRange(date, start, end); // calculate date of Mon and Sunday
 
     total = loadTransactions(allTransactions, MAX_TRANSACTIONS);
 
@@ -325,7 +324,7 @@ void generateMonthlyReport(void)
     printSummary(selected, n);
 }
 
-//Generate report based on different checkout counters
+// Generate report based on different checkout counters
 void generateCounterReport(void)
 {
     char date[50]; /* An empty date means that all dates are included. */
@@ -415,7 +414,7 @@ void generateTopProductsReport(void)
         {
             ReceiptItem *it = &allTransactions[i].items[j];
 
-            found = -1;   // Assume the product has not been found in the list
+            found = -1; // Assume the product has not been found in the list
             for (k = 0; k < n; k++)
             {
                 // Search for the product code in the list

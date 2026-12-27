@@ -26,9 +26,15 @@ static void createReceiptsFolder(void)
 
 /* ---------------- Role menus ---------------- */
 
+
 void displayManagerMenu(Staff staffList[], int *count, const Staff *user)
 {
+    Product products[MAX_PRODUCTS];
+    int productCount;
     int choice;
+
+    /* Load existing products from products.txt */
+    productCount = loadProducts(products, MAX_PRODUCTS);
 
     do {
         printf("\n=====================================\n");
@@ -38,16 +44,42 @@ void displayManagerMenu(Staff staffList[], int *count, const Staff *user)
         printf("2. View Weekly Summary Sales Report\n");
         printf("3. View Monthly Summary Sales Report\n");
         printf("4. View Top-Selling Products Report\n");
+        printf("5. Add New Product\n");
+        printf("6. Update Existing Product\n");
         printf("0. Logout\n");
-        choice = readInt("Enter choice: ", 0, 4);
+
+        choice = readInt("Enter choice: ", 0, 6);
 
         switch (choice) {
-            case 1: registerAssistantManager(staffList, count); break;
-            case 2: generateWeeklyReport();                     break;    /* Member 3 */
-            case 3: generateMonthlyReport();                    break;    /* Member 3 */
-            case 4: generateTopProductsReport();                break;    /* Member 3 */
-            case 0: printf("Logging out...\n");                 break;
+            case 1:
+                registerAssistantManager(staffList, count);
+                break;
+
+            case 2:
+                generateWeeklyReport();
+                break;
+
+            case 3:
+                generateMonthlyReport();
+                break;
+
+            case 4:
+                generateTopProductsReport();
+                break;
+
+            case 5:
+                addProduct(products, &productCount);
+                break;
+
+            case 6:
+                updateProduct(products, productCount);
+                break;
+
+            case 0:
+                printf("Logging out...\n");
+                break;
         }
+
     } while (choice != 0);
 }
 

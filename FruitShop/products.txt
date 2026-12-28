@@ -1,7 +1,7 @@
 
 F1|Apple|250|1
 F2|Banana (comb)|120|0
-F3|Orange|180|0
+F3|Orange (piece)|180|0
 F4|Watermelon|1200|1
 F5|Mango|450|1
 F6|Grapes (box)|1500|0

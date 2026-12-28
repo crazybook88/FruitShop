@@ -102,49 +102,33 @@ static void registerStaff(Staff staffList[], int *count, int role)
 
 /* ---------------- Public functions ---------------- */
 
-/* Reads staff.txt into staffList. Returns how many staff were loaded.
- * If staff.txt does not exist yet (first run), creates it with one
- * default Store Manager account so someone can log in. */
-int loadStaffData(Staff staffList[], int maxCount)
+/* Writes ALL staff in the array to staff.txt (overwrites the old file). */
+void saveStaffData(const Staff staffList[], int count)
 {
     FILE *fp;
-    int count = 0;
-    Staff s;
+    int i;
 
-    if (!checkFileExists(STAFF_FILE)) {
-        printf("staff.txt not found. Creating it with a default Store Manager account.\n");
-        staffList[0].role = ROLE_MANAGER;
-        strcpy(staffList[0].username, "manager");
-        strcpy(staffList[0].password, "manager123");
-        staffList[0].counterNo = 0;
-        strcpy(staffList[0].fullName, "Store Manager");
-        saveStaffData(staffList, 1);
-        return 1;
-    }
-
-    fp = fopen(STAFF_FILE, "r");
+    fp = fopen(STAFF_FILE, "w");
     if (fp == NULL) {
-        printf("Error: cannot open %s\n", STAFF_FILE);
-        return 0;
+        printf("Error: cannot write to %s\n", STAFF_FILE);
+        return;
     }
 
-    /* The leading space in " %d" skips the newline of the previous line.
-     * %19[^|] means: read up to 19 characters, stopping at a '|'.
-     * %49[^\n] means: read the rest of the line (the full name).
-     * fscanf returns 5 when all five fields were read successfully. */
-    while (count < maxCount &&
-           fscanf(fp, " %d|%19[^|]|%19[^|]|%d|%49[^\n]",
-                  &s.role, s.username, s.password, &s.counterNo, s.fullName) == 5) {
-        staffList[count] = s;
-        count++;
+    for (i = 0; i < count; i++) {
+        fprintf(fp, "%d|%s|%s|%d|%s\n",
+                staffList[i].role,
+                staffList[i].username,
+                staffList[i].password,
+                staffList[i].counterNo,
+                staffList[i].fullName);
     }
 
     fclose(fp);
-    return count;
 }
 
-/* Writes ALL staff in the array to staff.txt (overwrites the old file). */
-
+/* Reads staff.txt into staffList. Returns how many staff were loaded,
+ * or -1 on error. If staff.txt does not exist yet (first run), creates it
+ * with one default Store Manager account so someone can log in. */
 int loadStaffData(Staff staffList[], int maxCount)
 {
     FILE *fp;
@@ -166,7 +150,6 @@ int loadStaffData(Staff staffList[], int maxCount)
     }
 
     fp = fopen(STAFF_FILE, "r");
-
     if (fp == NULL) {
         printf("Error: cannot open %s\n", STAFF_FILE);
         return -1;
@@ -196,7 +179,6 @@ int loadStaffData(Staff staffList[], int maxCount)
     fclose(fp);
     return count;
 }
-
 
 /* Asks for username + password (max MAX_LOGIN_ATTEMPTS tries).
  * Returns 1 and copies the staff record into *loggedIn on success, else 0. */

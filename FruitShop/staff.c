@@ -1,5 +1,5 @@
 /* ============================================================
- * staff.c  -  MODULE A (Member 1): staff accounts
+ * staff.c  : staff accounts
  *
  * Functions: loadStaffData, saveStaffData, login,
  *            registerAssistantManager, registerCashier

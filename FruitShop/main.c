@@ -1,5 +1,5 @@
 /* ============================================================
- * main.c  -  MODULE A (Member 1): program start + role menus
+ * main.c  : program start + role menus
  *
  * Flow:  main menu -> login() -> role menu -> (logout) -> main menu
  *

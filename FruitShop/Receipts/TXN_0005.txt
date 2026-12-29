@@ -1,0 +1,17 @@
+======================================================
+                  FRUIT SHOP RECEIPT
+======================================================
+Transaction ID : TXN_0005
+Date           : 2026-12-29
+Time           : 11:44:58
+Counter No     : 1
+Cashier        : cashier1
+------------------------------------------------------
+Code   Description     Qty   Weight     Price    Total
+F1     Apple             5   1.75kg   2.50/kg     4.38
+F2     Banana (comb)     2        -      1.20     2.40
+F5     Mango             1   0.35kg   4.50/kg     1.58
+------------------------------------------------------
+GRAND TOTAL (RM)                                  8.36
+======================================================
+           Thank you for shopping with us!

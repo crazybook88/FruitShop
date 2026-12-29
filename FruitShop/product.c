@@ -1,6 +1,6 @@
 
 /* ============================================================
- * product.c - MODULE B (Member 2): product management
+ * product.c : product management
  *
  * Supports:
  * 1 = Weight-based selling (per kg)

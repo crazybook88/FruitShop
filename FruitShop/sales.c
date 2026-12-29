@@ -1,5 +1,5 @@
 /* ============================================================
- * sales.c  -  MODULE C (Member 2): checkout, receipts, transactions
+ * sales.c : checkout, receipts, transactions
  *
  * ---------- FILE FORMAT 1: transactions.txt (for reports) ----------
  * ONE LINE PER TRANSACTION, fields split by |. APPEND with fopen(...,"a").
